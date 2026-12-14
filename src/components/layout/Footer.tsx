@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="mt-auto border-t border-border bg-surface/60">
       <Container className="py-12 sm:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-6">
+          <div className="md:col-span-5">
             <BrandMark />
             <p className="mt-4 max-w-sm text-sm leading-6 text-ink-secondary">
               {SITE_TAGLINE} A quiet editorial space for previewing Unicode
@@ -16,7 +16,7 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 md:col-span-6 md:justify-items-end">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7 md:justify-items-end">
             {FOOTER_LINK_GROUPS.map((group) => (
               <div key={group.heading} className="w-full md:w-auto">
                 <h2 className="text-xs font-medium text-ink-muted">

@@ -1,93 +1,92 @@
+import type { FavoriteUsernameItem, FontPairingConfig } from "@/types/tools";
+
 export const FAVORITE_STYLES_STORAGE_KEY = "fontora:favorite-unicode-styles";
 export const FAVORITES_CHANGE_EVENT = "fontora:favorites-change";
 
 export const FAVORITE_FONTS_STORAGE_KEY = "fontora:favorite-font-families";
 export const FONT_FAVORITES_CHANGE_EVENT = "fontora:font-favorites-change";
 
-const EMPTY_IDS: string[] = [];
+export const FAVORITE_USERNAMES_STORAGE_KEY = "fontora:favorite-usernames";
+export const USERNAME_FAVORITES_CHANGE_EVENT = "fontora:username-favorites-change";
 
-export interface LocalStorageIdStore {
-  getSnapshot: () => string[];
-  getServerSnapshot: () => string[];
-  saveIds: (ids: string[]) => void;
-  toggleId: (id: string) => string[];
+export const FAVORITE_SYMBOLS_STORAGE_KEY = "fontora:favorite-symbols";
+export const SYMBOL_FAVORITES_CHANGE_EVENT = "fontora:symbol-favorites-change";
+
+export const RECENT_SYMBOLS_STORAGE_KEY = "fontora:recent-symbols";
+export const RECENT_SYMBOLS_CHANGE_EVENT = "fontora:recent-symbols-change";
+
+export const FAVORITE_PAIRINGS_STORAGE_KEY = "fontora:favorite-font-pairings";
+export const PAIRING_FAVORITES_CHANGE_EVENT = "fontora:pairing-favorites-change";
+
+export interface LocalStorageJsonStore<T> {
+  getSnapshot: () => T[];
+  getServerSnapshot: () => T[];
+  saveItems: (items: T[]) => void;
   clear: () => void;
   subscribe: (onStoreChange: () => void) => () => void;
 }
 
-export function createLocalStorageIdStore(
+export function createLocalStorageJsonStore<T>(
   storageKey: string,
-  changeEventName: string
-): LocalStorageIdStore {
+  changeEventName: string,
+  validator: (value: unknown) => value is T
+): LocalStorageJsonStore<T> {
+  const emptyList: T[] = [];
   let cachedRawValue: string | null = null;
-  let cachedParsedIds: string[] = EMPTY_IDS;
+  let cachedParsed: T[] = emptyList;
 
-  function getSnapshot(): string[] {
+  function getSnapshot(): T[] {
     if (typeof window === "undefined") {
-      return EMPTY_IDS;
+      return emptyList;
     }
 
     try {
       const raw = window.localStorage.getItem(storageKey);
       if (raw === cachedRawValue) {
-        return cachedParsedIds;
+        return cachedParsed;
       }
 
       cachedRawValue = raw;
       if (!raw) {
-        cachedParsedIds = EMPTY_IDS;
-        return cachedParsedIds;
+        cachedParsed = emptyList;
+        return cachedParsed;
       }
 
       const parsed: unknown = JSON.parse(raw);
-      if (
-        Array.isArray(parsed) &&
-        parsed.every((item): item is string => typeof item === "string")
-      ) {
-        cachedParsedIds = parsed;
+      if (Array.isArray(parsed)) {
+        cachedParsed = parsed.filter(validator);
       } else {
-        cachedParsedIds = EMPTY_IDS;
+        cachedParsed = emptyList;
       }
 
-      return cachedParsedIds;
+      return cachedParsed;
     } catch {
-      return EMPTY_IDS;
+      return emptyList;
     }
   }
 
-  function getServerSnapshot(): string[] {
-    return EMPTY_IDS;
+  function getServerSnapshot(): T[] {
+    return emptyList;
   }
 
-  function saveIds(ids: string[]): void {
+  function saveItems(items: T[]): void {
     if (typeof window === "undefined") {
       return;
     }
 
     try {
-      const unique = Array.from(new Set(ids));
-      const serialized = JSON.stringify(unique);
+      const serialized = JSON.stringify(items);
       window.localStorage.setItem(storageKey, serialized);
       cachedRawValue = serialized;
-      cachedParsedIds = unique;
+      cachedParsed = items;
       window.dispatchEvent(new Event(changeEventName));
     } catch {
       // Ignore quota or privacy-mode storage write failures gracefully.
     }
   }
 
-  function toggleId(id: string): string[] {
-    const current = getSnapshot();
-    const exists = current.includes(id);
-    const next = exists
-      ? current.filter((existing) => existing !== id)
-      : [...current, id];
-    saveIds(next);
-    return next;
-  }
-
   function clear(): void {
-    saveIds([]);
+    saveItems([]);
   }
 
   function subscribe(onStoreChange: () => void): () => void {
@@ -107,10 +106,45 @@ export function createLocalStorageIdStore(
   return {
     getSnapshot,
     getServerSnapshot,
-    saveIds,
-    toggleId,
+    saveItems,
     clear,
     subscribe,
+  };
+}
+
+export interface LocalStorageIdStore extends LocalStorageJsonStore<string> {
+  saveIds: (ids: string[]) => void;
+  toggleId: (id: string) => string[];
+}
+
+export function createLocalStorageIdStore(
+  storageKey: string,
+  changeEventName: string
+): LocalStorageIdStore {
+  const baseStore = createLocalStorageJsonStore<string>(
+    storageKey,
+    changeEventName,
+    (value): value is string => typeof value === "string"
+  );
+
+  function saveIds(ids: string[]): void {
+    baseStore.saveItems(Array.from(new Set(ids)));
+  }
+
+  function toggleId(id: string): string[] {
+    const current = baseStore.getSnapshot();
+    const exists = current.includes(id);
+    const next = exists
+      ? current.filter((existing) => existing !== id)
+      : [...current, id];
+    saveIds(next);
+    return next;
+  }
+
+  return {
+    ...baseStore,
+    saveIds,
+    toggleId,
   };
 }
 
@@ -123,6 +157,40 @@ export const fontFavoritesStore = createLocalStorageIdStore(
   FAVORITE_FONTS_STORAGE_KEY,
   FONT_FAVORITES_CHANGE_EVENT
 );
+
+export const symbolFavoritesStore = createLocalStorageIdStore(
+  FAVORITE_SYMBOLS_STORAGE_KEY,
+  SYMBOL_FAVORITES_CHANGE_EVENT
+);
+
+export const recentSymbolsStore = createLocalStorageIdStore(
+  RECENT_SYMBOLS_STORAGE_KEY,
+  RECENT_SYMBOLS_CHANGE_EVENT
+);
+
+export const usernameFavoritesStore =
+  createLocalStorageJsonStore<FavoriteUsernameItem>(
+    FAVORITE_USERNAMES_STORAGE_KEY,
+    USERNAME_FAVORITES_CHANGE_EVENT,
+    (value): value is FavoriteUsernameItem =>
+      typeof value === "object" &&
+      value !== null &&
+      typeof (value as FavoriteUsernameItem).id === "string" &&
+      typeof (value as FavoriteUsernameItem).value === "string" &&
+      typeof (value as FavoriteUsernameItem).category === "string"
+  );
+
+export const pairingFavoritesStore =
+  createLocalStorageJsonStore<FontPairingConfig>(
+    FAVORITE_PAIRINGS_STORAGE_KEY,
+    PAIRING_FAVORITES_CHANGE_EVENT,
+    (value): value is FontPairingConfig =>
+      typeof value === "object" &&
+      value !== null &&
+      typeof (value as FontPairingConfig).id === "string" &&
+      typeof (value as FontPairingConfig).headingFontId === "string" &&
+      typeof (value as FontPairingConfig).bodyFontId === "string"
+  );
 
 export const getFavoriteStyleIdsSnapshot = unicodeFavoritesStore.getSnapshot;
 export const getFavoriteStyleIdsServerSnapshot =

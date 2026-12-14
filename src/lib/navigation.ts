@@ -10,10 +10,37 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: "About", href: "/about" },
 ];
 
+export const TOOL_NAV_ITEMS: NavItem[] = [
+  {
+    label: "Instagram Bio Styler",
+    href: "/bio-styler",
+    description: "Multi-line bio editor, Unicode styles, and templates",
+  },
+  {
+    label: "Gaming Name Generator",
+    href: "/username-generator",
+    description: "Styled gamer tags with prefixes, symbols, and categories",
+  },
+  {
+    label: "Symbols & Kaomoji",
+    href: "/symbols",
+    description: "Searchable symbols, separators, and kaomoji library",
+  },
+  {
+    label: "Font Pairing Tool",
+    href: "/font-pairing",
+    description: "Pair heading and body typefaces with live controls",
+  },
+];
+
 export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
   {
     heading: "Workspace",
     links: PRIMARY_NAV_ITEMS,
+  },
+  {
+    heading: "Tools",
+    links: TOOL_NAV_ITEMS,
   },
   {
     heading: "On this page",
