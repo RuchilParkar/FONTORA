@@ -41,7 +41,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-border pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 FONTORA. Crafted for thoughtful typography.</p>
-          <p className="font-mono">Foundation Milestone · Specimen v0.1</p>
+          <p className="font-mono">Editorial Type & Unicode Studio · SIL OFL-1.1</p>
         </div>
       </Container>
     </footer>

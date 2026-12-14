@@ -80,7 +80,18 @@ export function Navbar() {
                 );
               })}
 
-              <li ref={dropdownRef} className="relative">
+              <li
+                ref={dropdownRef}
+                className="relative"
+                onBlur={(event) => {
+                  if (
+                    toolsDropdownOpen &&
+                    !event.currentTarget.contains(event.relatedTarget as Node)
+                  ) {
+                    setToolsDropdownOpen(false);
+                  }
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => setToolsDropdownOpen((prev) => !prev)}

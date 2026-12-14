@@ -11,6 +11,7 @@ import {
   SAMPLE_PREVIEW_PHRASES,
   SPECIMEN_FAMILIES,
 } from "@/lib/typography-preview";
+import { countUnicodeCharacters } from "@/lib/unicode/grapheme";
 import type { SpecimenFamilyId } from "@/types/typography";
 
 type PreviewMode = "specimen" | "unicode";
@@ -25,21 +26,24 @@ export function LiveTypePreview() {
     useState<SpecimenFamilyId>("serif");
   const [specimenSize, setSpecimenSize] = useState<SpecimenSize>(32);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState<string>("");
 
   const activeFamily = getSpecimenFamily(selectedFamily);
   const displayValue = text.trim().length > 0 ? text : DEFAULT_PREVIEW_TEXT;
+  const charCount = countUnicodeCharacters(displayValue).graphemes;
   const unicodeResults = buildUnicodePreviewList(text);
   const isCustomText = text !== DEFAULT_PREVIEW_TEXT;
 
-  async function handleCopy(value: string, id: string) {
+  async function handleCopy(value: string, id: string, label: string) {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(id);
+      setAnnouncement(`Copied ${label} preview text to clipboard.`);
       window.setTimeout(() => {
         setCopiedId((current) => (current === id ? null : current));
       }, 1800);
     } catch {
-      // Clipboard API may be unavailable in restricted contexts; fail quietly without throwing.
+      setAnnouncement("Clipboard permission unavailable in this browser.");
     }
   }
 
@@ -80,8 +84,12 @@ export function LiveTypePreview() {
         </div>
 
         <span className="font-mono text-xs text-ink-muted tabular-nums">
-          {displayValue.length} chars
+          {charCount} chars
         </span>
+      </div>
+
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
       </div>
 
       <div className="p-5 sm:p-6">
@@ -216,7 +224,7 @@ export function LiveTypePreview() {
 
                   <button
                     type="button"
-                    onClick={() => handleCopy(item.output, item.id)}
+                    onClick={() => handleCopy(item.output, item.id, item.label)}
                     aria-label={`Copy ${item.label} preview text`}
                     className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:border-border-strong hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >

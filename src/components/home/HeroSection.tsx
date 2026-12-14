@@ -33,7 +33,7 @@ export function HeroSection() {
               </ButtonLink>
             </div>
 
-            <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-border pt-6">
+            <dl className="mt-10 grid grid-cols-1 gap-4 border-t border-border pt-6 sm:grid-cols-3 sm:gap-6">
               <div>
                 <dt className="text-xs text-ink-muted">Workspace</dt>
                 <dd className="mt-1 font-mono text-sm font-medium text-ink">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FontDetailView } from "@/components/fonts/FontDetailView";
 import { FONT_REGISTRY, getFontBySlug } from "@/lib/fonts/registry";
+import { createPageMetadata } from "@/lib/seo";
 
 interface FontDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -23,10 +24,11 @@ export async function generateMetadata({
     };
   }
 
-  return {
+  return createPageMetadata({
     title: `${font.name} (${font.category})`,
     description: `${font.editorialNote} Available weights: ${font.availableWeights.join(", ")}. Licensed under ${font.licenseName}.`,
-  };
+    path: `/fonts/${font.id}`,
+  });
 }
 
 export default async function FontDetailPage({

@@ -6,7 +6,7 @@
   --fontora-surface-subtle: #f2efe9;
   --fontora-ink: #161514;
   --fontora-ink-secondary: #4e4b46;
-  --fontora-ink-muted: #757068;
+  --fontora-ink-muted: #666159;
   --fontora-border: #e5e0d8;
   --fontora-border-strong: #cfc8bc;
   --fontora-accent: #9a3d22;
@@ -34,9 +34,25 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: var(--fontora-canvas);
     color: var(--fontora-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   body {
