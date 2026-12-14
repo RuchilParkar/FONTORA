@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fontora-canvas: #f9f7f3;
+  --fontora-surface: #ffffff;
+  --fontora-surface-subtle: #f2efe9;
+  --fontora-ink: #161514;
+  --fontora-ink-secondary: #4e4b46;
+  --fontora-ink-muted: #757068;
+  --fontora-border: #e5e0d8;
+  --fontora-border-strong: #cfc8bc;
+  --fontora-accent: #9a3d22;
+  --fontora-accent-hover: #7e3019;
+  --fontora-accent-subtle: #f5ece8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--fontora-canvas);
+  --color-surface: var(--fontora-surface);
+  --color-surface-subtle: var(--fontora-surface-subtle);
+  --color-ink: var(--fontora-ink);
+  --color-ink-secondary: var(--fontora-ink-secondary);
+  --color-ink-muted: var(--fontora-ink-muted);
+  --color-border: var(--fontora-border);
+  --color-border-strong: var(--fontora-border-strong);
+  --color-accent: var(--fontora-accent);
+  --color-accent-hover: var(--fontora-accent-hover);
+  --color-accent-subtle: var(--fontora-accent-subtle);
+
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--fontora-canvas);
+    color: var(--fontora-ink);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background-color: var(--fontora-canvas);
+    color: var(--fontora-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--fontora-accent-subtle);
+    color: var(--fontora-ink);
+  }
 }
